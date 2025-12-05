@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>בונים שונית אלמוגים 🪸</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #87CEEB 0%, #4A90A4 100%);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* כותרת */
+        .header {
+            position: absolute;
+            top: 20px;
+            right: 50%;
+            transform: translateX(50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .header h1 {
+            color: #2C5F7C;
+            font-size: 32px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* ארגז כלים */
+        .toolbox {
+            width: 280px;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 4px 0 15px rgba(0,0,0,0.2);
+            padding: 20px;
+            overflow-y: auto;
+            margin-top: 100px;
+        }
+
+        .toolbox h2 {
+            color: #2C5F7C;
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: center;
+            border-bottom: 3px solid #4A90A4;
+            padding-bottom: 10px;
+        }
+
+        .tool-category {
+            margin-bottom: 25px;
+        }
+
+        .tool-category h3 {
+            color: #4A90A4;
+            font-size: 18px;
+            margin-bottom: 10px;
+            padding-right: 10px;
+        }
+
+        .tool-item {
+            display: inline-block;
+            width: 100px;
+            height: 100px;
+            margin: 5px;
+            cursor: grab;
+            background: transparent;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 5px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .tool-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border-color: #4A90A4;
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .tool-item:active {
+            cursor: grabbing;
+        }
+
+        .tool-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+            mix-blend-mode: multiply;
+        }
+
+        /* אזור הבנייה */
+        .canvas-area {
+            flex: 1;
+            position: relative;
+            background-image: url('reka3.png');
+            background-size: cover;
+            background-position: center;
+            margin-top: 100px;
+            transition: background-image 0.5s ease;
+        }
+
+        /* פריט בשונית */
+        .reef-item {
+            position: absolute;
+            cursor: move;
+            transition: transform 0.1s;
+        }
+
+        .reef-item:hover {
+            transform: scale(1.05);
+            filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.8));
+        }
+
+        .reef-item img {
+            pointer-events: none;
+            max-width: 150px;
+            max-height: 150px;
+            mix-blend-mode: normal;
+            background: transparent;
+        }
+
+        /* כפתור מחיקה */
+        .delete-btn {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            width: 30px;
+            height: 30px;
+            background: #ff4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+
+        .reef-item:hover .delete-btn {
+            display: flex;
+        }
+
+        .delete-btn:hover {
+            background: #cc0000;
+            transform: scale(1.1);
+        }
+
+        /* תווית שם */
+        .item-label {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2C5F7C;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .reef-item:hover .item-label {
+            opacity: 1;
+        }
+
+        /* בורר רקעים */
+        .background-selector {
+            position: absolute;
+            top: 120px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .background-selector h3 {
+            color: #2C5F7C;
+            font-size: 18px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .bg-option {
+            width: 80px;
+            height: 80px;
+            margin: 5px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            border-radius: 10px;
+            display: inline-block;
+            background-size: cover;
+            background-position: center;
+            transition: all 0.3s;
+        }
+
+        .bg-option:hover {
+            transform: scale(1.1);
+            border-color: #4A90A4;
+        }
+
+        .bg-option.active {
+            border-color: #ff6b6b;
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+        }
+
+        /* כפתורי פעולה */
+        .action-buttons {
+            position: absolute;
+            bottom: 30px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 1000;
+        }
+
+        .action-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+            min-width: 200px;
+        }
+
+        .clear-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .clear-btn:hover {
+            background: #ff5252;
+            transform: translateY(-2px);
+        }
+
+        .save-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .save-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        /* הודעת שמירה */
+        .save-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(76, 175, 80, 0.95);
+            color: white;
+            padding: 30px 50px;
+            border-radius: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            z-index: 10000;
+            display: none;
+        }
+
+        .save-message.show {
+            display: block;
+            animation: fadeInOut 2s ease;
+        }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        }
+
+        /* הנפשה */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .reef-item {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Scrollbar */
+        .toolbox::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .toolbox::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .toolbox::-webkit-scrollbar-thumb {
+            background: #4A90A4;
+            border-radius: 10px;
+        }
+
+        .toolbox::-webkit-scrollbar-thumb:hover {
+            background: #2C5F7C;
+        }
+
+        @media print {
+            .header, .toolbox, .background-selector, .action-buttons {
+                display: none !important;
+            }
+            .canvas-area {
+                margin-top: 0 !important;
+            }
+            body {
+                background: white;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🪸 בונים שונית אלמוגים! 🐠</h1>
+        </div>
+
+        <div class="background-selector">
+            <h3>🎨 בחרו רקע:</h3>
+            <div class="bg-option active" data-bg="reka3.png" style="background-image: url('reka3.png');" title="ים עמוק"></div>
+            <div class="bg-option" data-bg="reka2.png" style="background-image: url('reka2.png');" title="חוף חול"></div>
+        </div>
+
+        <div class="toolbox">
+            <h2>🎨 ארגז הכלים</h2>
+
+            <div class="tool-category">
+                <h3>🪸 אלמוגים</h3>
+                <div class="tool-item" data-name="אַלְמוֹג וָרֹד" data-img="almog-varod.png">
+                    <img src="almog-varod.png" alt="אלמוג ורוד">
+                </div>
+                <div class="tool-item" data-name="אַלְמוֹג כָּתֹם" data-img="almog-catom.png">
+                    <img src="almog-catom.png" alt="אלמוג כתום">
+                </div>
+                <div class="tool-item" data-name="אַלְמוֹג סָגֹל" data-img="sagol.png">
+                    <img src="sagol.png" alt="אלמוג סגול">
+                </div>
+                <div class="tool-item" data-name="אַלְמוֹג מוֹחַ" data-img="almog-brain.png">
+                    <img src="almog-brain.png" alt="אלמוג מוח">
+                </div>
+            </div>
+
+            <div class="tool-category">
+                <h3>🐟 דגים</h3>
+                <div class="tool-item" data-name="דַּג לֵיצָן" data-img="nemo-leitzan.png">
+                    <img src="nemo-leitzan.png" alt="דג ליצן">
+                </div>
+                <div class="tool-item" data-name="דַּג זֶבְרָה" data-img="zebra.png">
+                    <img src="zebra.png" alt="דג זברה">
+                </div>
+                <div class="tool-item" data-name="דַּג כָּחֹל" data-img="dag-cahol.png">
+                    <img src="dag-cahol.png" alt="דג כחול">
+                </div>
+                <div class="tool-item" data-name="דַּג צָהֹב" data-img="dag-zahov.png">
+                    <img src="dag-zahov.png" alt="דג צהוב">
+                </div>
+                <div class="tool-item" data-name="דַּג מַלְאָךְ" data-img="angel-fish.png">
+                    <img src="angel-fish.png" alt="דג מלאך">
+                </div>
+                <div class="tool-item" data-name="דַּג דּוֹרִי" data-img="blue-fish.png">
+                    <img src="blue-fish.png" alt="דג כחול">
+                </div>
+            </div>
+
+            <div class="tool-category">
+                <h3>🦀 בעלי חיים</h3>
+                <div class="tool-item" data-name="סַרְטָן" data-img="sartan.png">
+                    <img src="sartan.png" alt="סרטן">
+                </div>
+                <div class="tool-item" data-name="כּוֹכַב יָם כָּתֹם" data-img="sea-star.png">
+                    <img src="sea-star.png" alt="כוכב ים">
+                </div>
+                <div class="tool-item" data-name="כּוֹכַב יָם צָהֹב" data-img="yellow-star.png">
+                    <img src="yellow-star.png" alt="כוכב ים צהוב">
+                </div>
+                <div class="tool-item" data-name="חִלָּזוֹן" data-img="sea-snail.png">
+                    <img src="sea-snail.png" alt="חלזון">
+                </div>
+            </div>
+
+            <div class="tool-category">
+                <h3>🌿 צמחים ואחרים</h3>
+                <div class="tool-item" data-name="אַצּוֹת יְרֻקּוֹת" data-img="atza-green.png">
+                    <img src="atza-green.png" alt="אצות ירוקות">
+                </div>
+                <div class="tool-item" data-name="אַצּוֹת חוּמוֹת" data-img="atza-brown.png">
+                    <img src="atza-brown.png" alt="אצות חומות">
+                </div>
+                <div class="tool-item" data-name="סֶלַע" data-img="rock.png">
+                    <img src="rock.png" alt="סלע">
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-area" id="canvas"></div>
+
+        <div class="action-buttons">
+            <button class="action-btn save-btn" onclick="saveReef()">📸 שמור שונית</button>
+            <button class="action-btn clear-btn" onclick="clearCanvas()">🗑️ נקה הכל</button>
+        </div>
+
+        <div class="save-message" id="saveMessage">✅ השונית נשמרה בהצלחה! 🎉</div>
+    </div>
+
+    <script>
+        let draggedElement = null;
+        let offsetX = 0;
+        let offsetY = 0;
+        let itemCounter = 0;
+
+        document.querySelectorAll('.bg-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const bgImage = this.dataset.bg;
+                document.getElementById('canvas').style.backgroundImage = `url('${bgImage}')`;
+                document.querySelectorAll('.bg-option').forEach(opt => opt.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        function addItemToReef(name, imgSrc, x, y) {
+            const canvas = document.getElementById('canvas');
+            const item = document.createElement('div');
+            item.className = 'reef-item';
+            item.id = `item-${++itemCounter}`;
+            item.style.left = x + 'px';
+            item.style.top = y + 'px';
+            
+            const img = document.createElement('img');
+            img.src = imgSrc;
+            img.alt = name;
+            
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.innerHTML = '✕';
+            deleteBtn.onclick = function(e) {
+                e.stopPropagation();
+                item.remove();
+            };
+            
+            const label = document.createElement('div');
+            label.className = 'item-label';
+            label.textContent = name;
+            
+            item.appendChild(img);
+            item.appendChild(deleteBtn);
+            item.appendChild(label);
+            canvas.appendChild(item);
+            
+            makeDraggable(item);
+        }
+
+        document.querySelectorAll('.tool-item').forEach(tool => {
+            tool.addEventListener('dragstart', function(e) {
+                e.dataTransfer.setData('name', this.dataset.name);
+                e.dataTransfer.setData('img', this.dataset.img);
+            });
+            tool.setAttribute('draggable', 'true');
+        });
+
+        const canvas = document.getElementById('canvas');
+        
+        canvas.addEventListener('dragover', function(e) {
+            e.preventDefault();
+        });
+        
+        canvas.addEventListener('drop', function(e) {
+            e.preventDefault();
+            const name = e.dataTransfer.getData('name');
+            const img = e.dataTransfer.getData('img');
+            
+            if (name && img) {
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left - 50;
+                const y = e.clientY - rect.top - 50;
+                addItemToReef(name, img, x, y);
+            }
+        });
+
+        function makeDraggable(element) {
+            element.addEventListener('mousedown', function(e) {
+                if (e.target.classList.contains('delete-btn')) return;
+                
+                draggedElement = this;
+                const rect = draggedElement.getBoundingClientRect();
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+                
+                draggedElement.style.cursor = 'grabbing';
+                draggedElement.style.zIndex = '1000';
+            });
+        }
+
+        document.addEventListener('mousemove', function(e) {
+            if (draggedElement) {
+                const canvasRect = canvas.getBoundingClientRect();
+                let x = e.clientX - canvasRect.left - offsetX;
+                let y = e.clientY - canvasRect.top - offsetY;
+                
+                x = Math.max(0, Math.min(x, canvasRect.width - 100));
+                y = Math.max(0, Math.min(y, canvasRect.height - 100));
+                
+                draggedElement.style.left = x + 'px';
+                draggedElement.style.top = y + 'px';
+            }
+        });
+
+        document.addEventListener('mouseup', function() {
+            if (draggedElement) {
+                draggedElement.style.cursor = 'move';
+                draggedElement.style.zIndex = 'auto';
+                draggedElement = null;
+            }
+        });
+
+        function clearCanvas() {
+            if (confirm('האם את בטוחה שרוצה למחוק את כל השונית?')) {
+                const items = document.querySelectorAll('.reef-item');
+                items.forEach(item => item.remove());
+                itemCounter = 0;
+            }
+        }
+
+        function saveReef() {
+            document.querySelector('.header').style.display = 'none';
+            document.querySelector('.toolbox').style.display = 'none';
+            document.querySelector('.background-selector').style.display = 'none';
+            document.querySelector('.action-buttons').style.display = 'none';
+            document.querySelectorAll('.delete-btn').forEach(btn => btn.style.display = 'none');
+            document.querySelectorAll('.item-label').forEach(label => label.style.display = 'none');
+
+            setTimeout(() => {
+                window.print();
+                
+                setTimeout(() => {
+                    document.querySelector('.header').style.display = 'block';
+                    document.querySelector('.toolbox').style.display = 'block';
+                    document.querySelector('.background-selector').style.display = 'block';
+                    document.querySelector('.action-buttons').style.display = 'flex';
+                    
+                    const msg = document.getElementById('saveMessage');
+                    msg.classList.add('show');
+                    setTimeout(() => msg.classList.remove('show'), 2000);
+                }, 100);
+            }, 100);
+        }
+    </script>
+</body>
+</html>
